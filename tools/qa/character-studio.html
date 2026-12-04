@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Saltline character review</title>
+    <style>
+      body {
+        margin: 0;
+        background: #18222b;
+      }
+      canvas {
+        display: block;
+      }
+      #info {
+        position: fixed;
+        top: 20px;
+        left: 22px;
+        color: #e5eaf0;
+        font: 14px monospace;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="info"></div>
+    <script type="module">
+      import * as T from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      const renderer = new T.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1;
+      document.body.append(renderer.domElement);
+      const scene = new T.Scene();
+      scene.background = new T.Color(0x202c36);
+      scene.add(new T.HemisphereLight(0xd4e8ff, 0x534c42, 2));
+      const key = new T.DirectionalLight(0xffe5ca, 3);
+      key.position.set(3, 5, 4);
+      key.castShadow = true;
+      scene.add(key);
+      const floor = new T.Mesh(
+        new T.PlaneGeometry(30, 30),
+        new T.MeshStandardMaterial({ color: 0x3c4850, roughness: 0.9 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      const camera = new T.PerspectiveCamera(
+        35,
+        innerWidth / innerHeight,
+        0.05,
+        100,
+      );
+      camera.position.set(2.8, 1.6, 4.3);
+      camera.lookAt(0, 1, 0);
+      const gltf = await new GLTFLoader().loadAsync(
+        "/assets/characters/soldier.glb",
+      );
+      const { createSoldierDefinition, createSoldierRig } =
+        await import("/src/game/entities/soldiers/createSoldierModel.js");
+      const { createSoldierAnimation } =
+        await import("/src/game/entities/soldiers/createSoldierAnimation.js");
+      const definition = createSoldierDefinition(gltf, true),
+        rig = createSoldierRig(definition);
+      scene.add(rig.group);
+      const context = { physics: { groundHeight: () => 0 } };
+      const animation = createSoldierAnimation(rig, definition, context, 0);
+      let speed = Number(
+        new URLSearchParams(location.search).get("speed") || 0,
+      );
+      let elapsed = 0;
+      let reloadProgress = 0;
+      function step(dt) {
+        elapsed += dt;
+        rig.group.position.z += speed * dt;
+        animation.update(dt, {
+          alive: true,
+          speed,
+          engaged: true,
+          aimPitch: 0,
+          aimYaw: 0,
+          recoil: 0,
+          groundY: 0,
+          reloadProgress,
+        });
+        camera.position.set(2.8, 1.6, 4.3 + rig.group.position.z);
+        camera.lookAt(0, 1, rig.group.position.z);
+        renderer.render(scene, camera);
+      }
+      for (let i = 0; i < 45; i++) step(0.025);
+      scene.add(new T.GridHelper(80, 80, 0x52636c, 0x35434c));
+      window.review = {
+        renderer,
+        scene,
+        camera,
+        gltf,
+        model: rig.group,
+        rig,
+        definition,
+        animation,
+        bones: rig.bones,
+        step,
+        setSpeed(value) {
+          speed = value;
+        },
+        setReload(value) {
+          reloadProgress = value;
+        },
+        ready: true,
+      };
+      document.querySelector("#info").textContent =
+        "SKINNED SOLDIER / " +
+        (speed > 2 ? "RUN" : speed > 0.2 ? "WALK" : "IDLE");
+    </script>
+  </body>
+</html>

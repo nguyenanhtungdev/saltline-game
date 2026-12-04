@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Saltline impact / ragdoll review</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #18242c;
+      }
+      canvas {
+        display: block;
+      }
+      #info {
+        position: fixed;
+        top: 20px;
+        left: 24px;
+        color: #dae6e9;
+        font: 14px monospace;
+        white-space: pre;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="info"></div>
+    <script type="module">
+      import * as T from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import {
+        createSoldierDefinition,
+        createSoldierVariant,
+        createSoldierRig,
+      } from "/src/game/entities/soldiers/createSoldierModel.js";
+      import { createSoldierAnimation } from "/src/game/entities/soldiers/createSoldierAnimation.js";
+      import { createPhysics } from "/src/game/physics/physics.js";
+      const renderer = new T.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1;
+      document.body.append(renderer.domElement);
+      const scene = new T.Scene();
+      scene.background = new T.Color(0x202c36);
+      scene.add(new T.HemisphereLight(0xd6e9ff, 0x504b42, 2));
+      const light = new T.DirectionalLight(0xffe6cb, 3);
+      light.position.set(2, 6, 4);
+      light.castShadow = true;
+      light.shadow.mapSize.set(2048, 2048);
+      light.shadow.camera.left = -6;
+      light.shadow.camera.right = 6;
+      light.shadow.camera.top = 6;
+      light.shadow.camera.bottom = -6;
+      scene.add(light);
+      const floor = new T.Mesh(
+        new T.PlaneGeometry(30, 30),
+        new T.MeshStandardMaterial({ color: 0x3c4850, roughness: 0.9 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      scene.add(new T.GridHelper(20, 40, 0x71828b, 0x52616c));
+      const camera = new T.PerspectiveCamera(
+        39,
+        innerWidth / innerHeight,
+        0.03,
+        60,
+      );
+      camera.position.set(4.6, 3.1, 6.5);
+      camera.lookAt(0, 0.7, 0);
+      const physics = createPhysics({
+        definition: {
+          physics: {
+            nav: { minX: -15, maxX: 15, minZ: -15, maxZ: 15 },
+            bounds: { min: [-15, 0, -15], max: [15, 10, 15] },
+            coastlineX: 1000,
+          },
+        },
+      });
+      const G = { scene, physics, events: { emit() {} } };
+      const gltf = await new GLTFLoader().loadAsync(
+        "/assets/characters/soldier.glb",
+      );
+      const base = createSoldierDefinition(gltf, true);
+      const defs = [
+        base,
+        createSoldierVariant(base, "scout", true),
+        createSoldierVariant(base, "heavy", true),
+      ];
+      const actors = defs.map((d, n) => {
+        const rig = createSoldierRig(d);
+        rig.group.position.x = (n - 1) * 2.1;
+        scene.add(rig.group);
+        const animation = createSoldierAnimation(rig, d, G, n + 1);
+        return {
+          rig,
+          animation,
+          alive: true,
+          death: 0,
+          impact: null,
+          velocity: new T.Vector3(),
+        };
+      });
+      const state = (a) => ({
+        alive: a.alive,
+        deathTime: a.death,
+        speed: 0,
+        engaged: true,
+        aimPitch: 0,
+        aimYaw: 0,
+        recoil: 0,
+        groundY: 0,
+        reloadProgress: 0,
+        impact: a.impact,
+        velocity: a.velocity,
+      });
+      function step(dt) {
+        for (const a of actors) {
+          a.death += a.alive ? 0 : dt;
+          a.animation.update(dt, state(a));
+        }
+        renderer.render(scene, camera);
+      }
+      function reset() {
+        for (const a of actors) {
+          a.animation.reset();
+          a.alive = true;
+          a.death = 0;
+          a.impact = null;
+        }
+        for (let i = 0; i < 30; i++) step(1 / 60);
+      }
+      function hit(index, dir = [0, 0, -1], part = "body", lethal = false) {
+        const a = actors[index],
+          point = a.rig.bones[
+            part === "head" ? "head" : "chest"
+          ].getWorldPosition(new T.Vector3());
+        if (part === "leg")
+          point.copy(a.rig.bones.shinL.getWorldPosition(new T.Vector3()));
+        a.impact = {
+          seq: (a.impact?.seq || 0) + 1,
+          amount: lethal ? 90 : 24,
+          point: point.toArray(),
+          dir,
+          part,
+        };
+        a.animation.hit(a.impact);
+        if (lethal) a.alive = false;
+      }
+      reset();
+      window.impactReview = {
+        actors,
+        renderer,
+        scene,
+        camera,
+        physics,
+        step,
+        reset,
+        hit,
+        ready: true,
+      };
+      document.querySelector("#info").textContent =
+        "SALTLINE / HIT REACTION + ARTICULATED FALL\nAssault · Scout · Heavy";
+    </script>
+  </body>
+</html>

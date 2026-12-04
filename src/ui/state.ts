@@ -1,0 +1,71 @@
+import { createStore } from "../game/core/createStore.js";
+import { loadSettings } from "../game/adapters/settings.js";
+import type { HudState, MapId, ShellState } from "../game/core/contracts";
+
+export function createGameStores(mapId: MapId) {
+  const shell = createStore<ShellState>({
+    phase: "idle",
+    loading: { label: "Đang chuẩn bị nhiệm vụ", progress: 0 },
+    error: null,
+    screen: "title",
+    panel: null,
+    supply: null,
+    mapId,
+    settings: loadSettings(),
+    lookMode: "",
+    locationCard: false,
+    campaign: null,
+    dead: null,
+    debrief: null,
+  });
+  const hud = createStore<HudState>({
+    visible: false,
+    campaign: null,
+    minimap: null,
+    equipment: {
+      frag: 2,
+      smoke: 2,
+      action: "",
+      phase: "",
+      throwRequested: false,
+      progress: 0,
+      cooldown: 0,
+      obscured: 0,
+    },
+    objective: "",
+    relays: 0,
+    totalRelays: 3,
+    hostiles: 0,
+    health: 100,
+    ammo: 30,
+    reserve: 150,
+    magSize: 30,
+    weaponName: "",
+    weaponId: "pac9",
+    weaponKind: "rifle",
+    weaponRole: "Súng trường tấn công",
+    fireMode: "LIÊN THANH",
+    weaponSlots: [],
+    switching: false,
+    switchProgress: 1,
+    reloadProgress: 0,
+    heat: 0,
+    reloading: false,
+    heading: 0,
+    gap: 6,
+    crosshair: true,
+    ads: false,
+    markers: [],
+    prompt: "",
+    promptProgress: 0,
+    promptKey: "E",
+    radio: "",
+    warning: "",
+    message: "",
+    feed: [],
+    hit: "",
+    damage: 0,
+  });
+  return { shell, hud };
+}
+export type GameStores = ReturnType<typeof createGameStores>;

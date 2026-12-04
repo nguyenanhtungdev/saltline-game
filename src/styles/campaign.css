@@ -1,0 +1,253 @@
+.campaign-chapter {
+  font: 600 16px var(--font-sans);
+  color: var(--ui-accent);
+  margin: 12px 0 0;
+}
+.mission-brief .campaign-chapter + h2 {
+  margin-top: 8px;
+  font-size: 36px;
+}
+.campaign-plan-button {
+  display: block;
+  color: #c6d8d9;
+  font: 16px var(--font-sans);
+  text-align: left;
+  border-bottom: 1px solid #adc4ca40;
+  padding: 0 0 7px;
+  margin: 0 0 12px;
+  min-height: 30px;
+}
+.campaign-plan-button:hover {
+  color: var(--ui-accent);
+}
+.mission-brief .action-button + .action-button {
+  margin-top: 8px;
+}
+.campaign-stage-summary {
+  color: var(--ui-accent);
+  font: 16px/1.5 var(--font-sans);
+  margin: 0 0 18px;
+}
+.command-lobby.menu-paused:has(.campaign-ending) .menu-copy h1 {
+  font-size: 72px;
+  line-height: 1;
+  margin: 12px 0 18px;
+}
+.campaign-ending {
+  color: #c6d8d9;
+  font: 18px/1.5 var(--font-sans);
+  margin: 0 0 18px;
+}
+.command-lobby .lobby-tools {
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.campaign-hud-detail {
+  display: grid;
+  gap: 7px;
+  font: 16px/1.3 var(--font-sans);
+  color: #d3ddd9;
+}
+.campaign-hud-detail .outside {
+  color: #ffc397;
+}
+.campaign-hud-detail progress {
+  display: block;
+  height: 4px;
+  width: 100%;
+  margin-top: 3px;
+}
+.campaign-journal-toggle {
+  position: absolute;
+  bottom: 142px;
+  left: max(26px, var(--sal));
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  min-height: 36px;
+  background: #0a1924d9;
+  border: 1px solid #b4c9cd55;
+  font: 16px var(--font-sans);
+}
+.campaign-journal-toggle kbd {
+  font: 12px var(--font-mono);
+  color: var(--ui-accent);
+}
+.game-root[data-mode="solo"] .game-hud:has(.interact-prompt) .radio-box {
+  left: 26px;
+  transform: none;
+  bottom: 190px;
+  width: min(330px, 28vw);
+}
+.game-root[data-mode="solo"] .kill-feed {
+  top: 225px;
+}
+.mission-journal {
+  width: min(900px, 100%);
+}
+.journal-intro {
+  padding: 22px 0;
+}
+.journal-intro h3 {
+  font: 800 40px var(--font-display);
+  text-transform: uppercase;
+  margin: 8px 0 12px;
+}
+.journal-intro p,
+.journal-intel p,
+.journal-ending {
+  font: 18px/1.5 var(--font-sans);
+  color: #bdcdd2;
+}
+.journal-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-stages li {
+  display: flex;
+  gap: 18px;
+  border-top: 1px solid #b4c9cd29;
+  padding: 16px;
+  background: #06131c44;
+  border-left: 2px solid transparent;
+}
+.journal-stages li.current {
+  border-left-color: var(--ui-accent);
+  background: #edbd6812;
+}
+.journal-stages li.done {
+  color: #9ed5b2;
+}
+.journal-step-number {
+  font: 700 27px var(--font-display);
+  color: #9badb3;
+  width: 30px;
+  flex-shrink: 0;
+}
+.current .journal-step-number {
+  color: var(--ui-accent);
+}
+.done .journal-step-number {
+  color: #9ed5b2;
+}
+.journal-stages h4,
+.journal-intel h4 {
+  font: 700 25px var(--font-display);
+  margin: 4px 0;
+}
+.journal-stages small,
+.journal-intel small {
+  font: 12px var(--font-mono);
+  color: #b8c7c9;
+}
+.journal-stages p {
+  font: 17px/1.45 var(--font-sans);
+  color: #a9bec6;
+  margin: 4px 0 0;
+}
+.journal-intel {
+  margin: 22px 0 0;
+  padding: 18px;
+  border: 1px solid #b4c9cd44;
+  background: #0a1822;
+}
+.journal-intel small {
+  color: var(--ui-accent);
+}
+.journal-save {
+  margin-top: 18px;
+  padding-left: 12px;
+  border-left: 2px solid var(--ui-accent);
+  font: 16px/1.45 var(--font-sans);
+  color: #c5d3d3;
+}
+.journal-ending {
+  margin-top: 20px;
+  color: #a8d6bc;
+}
+@media (max-width: 700px) {
+  .mission-brief .brief-objective {
+    display: none;
+  }
+
+  .mission-brief .campaign-chapter + h2 {
+    font-size: 32px;
+  }
+  .campaign-plan-button {
+    font-size: 15px;
+    min-height: 28px;
+    margin-bottom: 10px;
+  }
+  .campaign-chapter {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .campaign-ending {
+    font-size: 17px;
+  }
+  .journal-stages li {
+    gap: 12px;
+    padding: 14px 10px;
+  }
+  .journal-intro h3 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 620px) {
+  .game-root[data-mode="solo"] .game-hud:has(.interact-prompt) .radio-box {
+    left: 12px;
+    bottom: 125px;
+    width: min(220px, 56vw);
+  }
+  .campaign-hud-hint {
+    display: none;
+  }
+  .campaign-hud-detail {
+    font-size: 12px;
+  }
+  .campaign-hud-detail:has(.campaign-hud-hint) {
+    display: none;
+  }
+  .campaign-journal-toggle {
+    top: 84px;
+    left: auto;
+    right: 12px;
+    bottom: auto;
+    min-height: 28px;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  .campaign-journal-toggle kbd {
+    font-size: 11px;
+  }
+  .hud-objective:has(.campaign-hud-detail) {
+    max-width: calc(100vw - 103px);
+  }
+  .hud-objective:has(.campaign-hud-detail) strong {
+    font-size: 20px;
+  }
+  .game-root[data-mode="solo"] .kill-feed {
+    top: 185px;
+  }
+}
+@media (max-height: 650px) and (min-width: 701px) {
+  .campaign-chapter {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .mission-brief .campaign-chapter + h2 {
+    font-size: 29px;
+  }
+  .mission-brief .brief-objective {
+    padding: 6px 0;
+  }
+  .campaign-plan-button {
+    margin-bottom: 8px;
+  }
+  .campaign-journal-toggle {
+    bottom: 126px;
+  }
+}

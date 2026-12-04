@@ -1,0 +1,33 @@
+{
+  "source": "User-provided Saltline standalone with Frostline expansion",
+  "threeVersion": "0.180.0",
+  "modules": [
+    "game/core/config.js",
+    "game/core/events.js",
+    "game/core/random.js",
+    "game/core/math.js",
+    "game/rendering/renderer.js",
+    "game/materials/proceduralMaterials.js",
+    "game/physics/physics.js",
+    "game/entities/propLibrary.js",
+    "game/world/maps/harbour/createHarbour.js",
+    "game/world/maps/harbour/backdrop.js",
+    "game/systems/rain.js",
+    "game/systems/effects.js",
+    "game/audio/audio.js",
+    "game/input/input.js",
+    "game/entities/player.js",
+    "game/systems/combat.js",
+    "game/entities/weapon.js",
+    "game/entities/enemies.js",
+    "game/adapters/ui.js",
+    "game/missions/missionFlow.js",
+    "game/world/maps/breakwater/createBreakwater.js",
+    "game/world/maps/frostline/createFrostline.js",
+    "game/systems/snow.js",
+    "game/world/maps/frostline/districts.js"
+  ],
+  "embeddedThreeRemoved": true,
+  "bootstrapReplaced": true,
+  "domMenusReplaced": true
+}

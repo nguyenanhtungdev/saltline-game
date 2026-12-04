@@ -1,0 +1,130 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Saltline / enemy archetypes</title>
+    <style>
+      body {
+        margin: 0;
+        background: #202c36;
+        color: #dae4eb;
+        font: 14px monospace;
+      }
+      canvas {
+        display: block;
+      }
+      h1 {
+        position: fixed;
+        left: 4%;
+        top: 14px;
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: 3px;
+      }
+      #labels {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 40px;
+        display: flex;
+        justify-content: center;
+        gap: 0;
+      }
+      #labels div {
+        width: 18%;
+        text-align: center;
+        line-height: 1.7;
+      }
+      small {
+        color: #99acb8;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SALTLINE / HOSTILE UNITS</h1>
+    <div id="labels"></div>
+    <script type="module">
+      import * as T from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import {
+        createSoldierDefinition,
+        createSoldierVariant,
+        createSoldierRig,
+      } from "/src/game/entities/soldiers/createSoldierModel.js";
+      import { createSoldierAnimation } from "/src/game/entities/soldiers/createSoldierAnimation.js";
+      import { SOLDIER_ROLE_ORDER } from "/src/game/entities/soldiers/archetypes.js";
+      const renderer = new T.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      document.body.append(renderer.domElement);
+      const scene = new T.Scene();
+      scene.background = new T.Color(0x202c36);
+      scene.add(new T.HemisphereLight(0xd4e8ff, 0x605447, 2.4));
+      const key = new T.DirectionalLight(0xffe8cc, 3);
+      key.position.set(3, 5, 5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.camera.left = -5;
+      key.shadow.camera.right = 5;
+      scene.add(key);
+      const rim = new T.DirectionalLight(0x8dc8ff, 2);
+      rim.position.set(-3, 3, -2);
+      scene.add(rim);
+      const floor = new T.Mesh(
+        new T.PlaneGeometry(30, 30),
+        new T.MeshStandardMaterial({ color: 0x35434c, roughness: 0.9 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      const camera = new T.PerspectiveCamera(
+        31,
+        innerWidth / innerHeight,
+        0.05,
+        100,
+      );
+      camera.position.set(0, 2.3, 8.3);
+      camera.lookAt(0, 0.98, 0);
+      const gltf = await new GLTFLoader().loadAsync(
+        "/assets/characters/soldier.glb",
+      );
+      const base = createSoldierDefinition(gltf, true);
+      const actors = SOLDIER_ROLE_ORDER.map((id, i) => {
+        const def = createSoldierVariant(base, id, true),
+          rig = createSoldierRig(def),
+          animation = createSoldierAnimation(
+            rig,
+            def,
+            { physics: { groundHeight: () => 0 } },
+            i,
+          );
+        scene.add(rig.group);
+        rig.group.position.x = (i - 2) * 1.35;
+        rig.group.rotation.y = -0.22;
+        for (let n = 0; n < 60; n++)
+          animation.update(0.025, {
+            alive: true,
+            speed: 0,
+            engaged: true,
+            aimPitch: 0,
+            aimYaw: 0,
+            recoil: 0,
+            groundY: 0,
+            reloadProgress: 0,
+          });
+        document
+          .querySelector("#labels")
+          .insertAdjacentHTML(
+            "beforeend",
+            `<div style="color:#${new T.Color(def.profile.accent).getHexString()}">${def.profile.label}<br><small>${def.profile.hp} HP · ${def.profile.weapon.toUpperCase()}</small></div>`,
+          );
+        return { def, rig, animation };
+      });
+      renderer.render(scene, camera);
+      window.review = { ready: true, actors, renderer, scene, camera };
+    </script>
+  </body>
+</html>
